@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ContextOS Ingestor</title>
+    <style>
+        body {
+            width: 300px;
+            padding: 10px;
+            font-family: sans-serif;
+        }
+
+        .status {
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 4px;
+            background: #f0f0f0;
+        }
+
+        .button {
+            width: 100%;
+            padding: 8px;
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .button:hover {
+            background: #0056b3;
+        }
+
+        .warning {
+            margin-top: 15px;
+            font-size: 12px;
+            color: #666;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+        }
+
+        .warning strong {
+            color: #d9534f;
+        }
+    </style>
+</head>
+
+<body>
+    <h3>ContextOS Ingestor</h3>
+    <div class="status" id="status">Status: Idle</div>
+
+    <!-- Search Section -->
+    <div style="margin-top: 15px; margin-bottom: 15px; border-top: 1px solid #ccc; padding-top: 15px;">
+        <label for="queryInput" style="display:block; margin-bottom:5px; font-weight:bold;">Ask Brain:</label>
+        <input type="text" id="queryInput" placeholder="What is Project Alpha?"
+            style="width: 100%; padding: 8px; box-sizing: border-box; margin-bottom: 8px; border: 1px solid #ddd; border-radius: 4px;">
+        <button class="button" id="searchBtn" style="background-color: #28a745;">Recall Memory</button>
+        <textarea id="resultArea" rows="6"
+            style="width: 100%; margin-top: 10px; box-sizing: border-box; font-family: monospace; font-size: 11px;"
+            placeholder="Results will appear here..."></textarea>
+    </div>
+
+    <button class="button" id="syncBtn">Sync Chat Now</button>
+
+    <div class="warning">
+        <strong>Privacy Notice:</strong>
+        Heads up: Chat data is processed by OpenAI for extraction before being stored locally.
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+
+</html>
