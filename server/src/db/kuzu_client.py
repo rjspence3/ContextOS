@@ -42,7 +42,10 @@ class KuzuClient:
             "CREATE NODE TABLE Fact(id STRING, claim STRING, extraction_confidence DOUBLE, source_session_id STRING, extracted_at STRING, created_at STRING, PRIMARY KEY (id))",
             "CREATE NODE TABLE Document(id STRING, name STRING, title STRING, status STRING, created_at STRING, PRIMARY KEY (id))",
             "CREATE NODE TABLE Tool(id STRING, name STRING, vendor STRING, purpose STRING, description STRING, created_at STRING, PRIMARY KEY (id))",
-            "CREATE NODE TABLE Artifact(id STRING, name STRING, content STRING, type STRING, context STRING, created_at STRING, PRIMARY KEY (id))"
+            "CREATE NODE TABLE Artifact(id STRING, name STRING, content STRING, type STRING, context STRING, created_at STRING, PRIMARY KEY (id))",
+            "CREATE NODE TABLE Step(id STRING, name STRING, description STRING, sequence_index INT64, created_at STRING, PRIMARY KEY (id))",
+            "CREATE NODE TABLE Environment(id STRING, name STRING, description STRING, created_at STRING, PRIMARY KEY (id))",
+            "CREATE NODE TABLE Language(id STRING, name STRING, description STRING, created_at STRING, PRIMARY KEY (id))"
         ]
         
         rels = [
@@ -54,7 +57,8 @@ class KuzuClient:
             "CREATE REL TABLE SUPERSEDES(FROM Fact TO Fact, reason STRING, created_at STRING)",
             "CREATE REL TABLE HAS_TASK(FROM Project TO Event, priority STRING, status STRING, created_at STRING)",
             "CREATE REL TABLE USES(FROM Person TO Tool, purpose STRING, since STRING, created_at STRING)",
-            "CREATE REL TABLE HAS_ARTIFACT(FROM Person TO Artifact, context STRING, created_at STRING)"
+            "CREATE REL TABLE HAS_ARTIFACT(FROM Person TO Artifact, context STRING, created_at STRING)",
+            "CREATE REL TABLE NEXT_STEP(FROM Step TO Step, reason STRING, created_at STRING)"
         ]
 
         for ddl in tables + rels:

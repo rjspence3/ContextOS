@@ -1,0 +1,90 @@
+{
+  "id": "stress_0488_Docker",
+  "timestamp": "2026-01-07T16:20:03.368878",
+  "input_scenario": {
+    "id": "stress_0488_Docker",
+    "description": "Stress test 488 for Docker with size 1x",
+    "user_text": "How do I fix Docker? blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah ",
+    "ai_text": "Here is the fix for Docker. blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah ",
+    "expected_recall": "Docker",
+    "should_contain_artifact": false
+  },
+  "steps": {
+    "scrape": {
+      "platform": "test_suite",
+      "url": "file:///Users/rob/Development/ContextOS/tests/fixtures/universal_chat.html",
+      "messages": [
+        {
+          "role": "user",
+          "content": "How do I fix Docker? blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah",
+          "timestamp": "2026-01-07T21:20:03.735Z"
+        },
+        {
+          "role": "assistant",
+          "content": "Here is the fix for Docker. blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah blah",
+          "timestamp": "2026-01-07T21:20:03.735Z"
+        }
+      ]
+    },
+    "ingest_response": {
+      "status": 200,
+      "body": {
+        "job_id": "queued",
+        "status": "accepted"
+      }
+    },
+    "recall_result": {
+      "status": "success",
+      "injection_text": "## 🧠 CONTEXTOS RECALL\n- 🧩 **Found:** User installs Docker and runs containers\n\n- 📦 **Artifact Found:** Docker Config\n  (Context: Configuration for fixing Docker)\n  ```json\n49f2-bb70-dd97099bc292\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"82af2ce1-8f7c-4c93-871e-b4878d6d55fa\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"341365ba-2c29-4e13-8afd-11bb0cfa9af8\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n  ```\n\n- 🔹 **Found:** Docker\n  └── `[USES]` → User (Person)\n\n- 🧩 **Found:** User is trying to fix Docker\n\n- 📦 **Artifact Found:** Docker Config\n  (Context: Configuration for fixing Docker)\n  ```json\n{\"layer_1\": {\"layer_2\": [{\"id\": \"d038537b-2333-409e-952c-38779bc374ea\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"839323b7-2e9d-49f2-bb70-dd97099bc292\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"82af2ce1-8f7c-4c93-871e-b4878d6d55fa\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"341365ba-2c29-4e13-8afd-11bb0cfa9af8\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"4c600c58-9de6-4c2e-9742-a3700775fa28\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"74c726ac-84a4-4c02-a6cd-97de3ba7389d\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"aab69871-4cc3-4a73-bab5-2930324d0a8d\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"2af9c6b9-d67d-4322-bcac-fa9adbe6e027\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"6b3fe1d7-445d-4d21-a0c3-e124877d31ea\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"0e14d3ba-27c6-49a9-bae8-3e8b2e3220cc\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"007c8905-b374-4d81-9329-318ba9b00816\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"7c706499-332c-4dd8-b7cd-adac3f2096be\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"f1fd0052-73f3-4ea8-b2c9-1ffc0aeb6d84\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"5e3f8758-a3e8-4383-a7c1-ff8bd48546b8\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"278e4f79-8353-4c93-a6bd-6f876c5318ee\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"dbf44086-ed2e-41dd-84eb-135b6a8f0b82\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"128ee5e9-3b87-446a-9b8c-a93ad6314235\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"1e70c8ad-6b37-4232-bae9-4c4b932c9c1e\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"76ba21cf-f6f0-4fd0-854b-fa169f3edfa2\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"eeb793bc-1bcd-48dc-9a5c-ee64148a6186\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"22204fed-559f-4e46-9a76-f3795d3e2060\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"38402297-c7fa-4ab1-907a-b959365fb3c3\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"aef57246-e5b7-42d6-afa4-51205e6f2029\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"62b1d813-78d2-4cac-a695-9da932995bbf\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"a196486b-8652-44cd-b212-6284366c44d8\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"c44d40db-0ab8-491...(truncated)\n  ```\n\n---\n",
+      "graph_data": {
+        "nodes": [
+          {
+            "id": "9b0f1cb0-7865-453f-8e7e-dd7f7ca3025f",
+            "label": "User installs Docker...",
+            "type": "Fact",
+            "content": "User installs Docker and runs containers"
+          },
+          {
+            "id": "7d2fb3ca-ce9e-5ab7-a6d9-4a66bdada832",
+            "label": "Docker Config",
+            "type": "Artifact",
+            "content": "49f2-bb70-dd97099bc292\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"82af2ce1-8f7c-4c93-871e-b4878d6d55fa\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"341365ba-2c29-4e13-8afd-11bb0cfa9af8\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          },
+          {
+            "id": "82cef28c-550b-5c1e-83ad-e9c041d1facd",
+            "label": "Docker...",
+            "type": "Tool",
+            "content": "Docker"
+          },
+          {
+            "id": "1da13977-c3a5-5de9-aba8-ff164ec412d5",
+            "label": "User",
+            "type": "Person",
+            "content": "User"
+          },
+          {
+            "id": "ecfd0096-891c-4123-8dd8-d280a4462336",
+            "label": "User is trying to fi...",
+            "type": "Fact",
+            "content": "User is trying to fix Docker"
+          },
+          {
+            "id": "b14ecc10-48b2-52dc-a4db-6423063d0b7c",
+            "label": "Docker Config",
+            "type": "Artifact",
+            "content": "{\"layer_1\": {\"layer_2\": [{\"id\": \"d038537b-2333-409e-952c-38779bc374ea\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"839323b7-2e9d-49f2-bb70-dd97099bc292\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"82af2ce1-8f7c-4c93-871e-b4878d6d55fa\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"341365ba-2c29-4e13-8afd-11bb0cfa9af8\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"4c600c58-9de6-4c2e-9742-a3700775fa28\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"74c726ac-84a4-4c02-a6cd-97de3ba7389d\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"aab69871-4cc3-4a73-bab5-2930324d0a8d\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"2af9c6b9-d67d-4322-bcac-fa9adbe6e027\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"6b3fe1d7-445d-4d21-a0c3-e124877d31ea\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"0e14d3ba-27c6-49a9-bae8-3e8b2e3220cc\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"007c8905-b374-4d81-9329-318ba9b00816\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"7c706499-332c-4dd8-b7cd-adac3f2096be\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"f1fd0052-73f3-4ea8-b2c9-1ffc0aeb6d84\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"5e3f8758-a3e8-4383-a7c1-ff8bd48546b8\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"278e4f79-8353-4c93-a6bd-6f876c5318ee\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"dbf44086-ed2e-41dd-84eb-135b6a8f0b82\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"128ee5e9-3b87-446a-9b8c-a93ad6314235\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"1e70c8ad-6b37-4232-bae9-4c4b932c9c1e\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"76ba21cf-f6f0-4fd0-854b-fa169f3edfa2\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"eeb793bc-1bcd-48dc-9a5c-ee64148a6186\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"22204fed-559f-4e46-9a76-f3795d3e2060\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"38402297-c7fa-4ab1-907a-b959365fb3c3\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"aef57246-e5b7-42d6-afa4-51205e6f2029\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"62b1d813-78d2-4cac-a695-9da932995bbf\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"a196486b-8652-44cd-b212-6284366c44d8\", \"val\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"},{\"id\": \"c44d40db-0ab8-491...(truncated)"
+          }
+        ],
+        "links": [
+          {
+            "source": "82cef28c-550b-5c1e-83ad-e9c041d1facd",
+            "target": "1da13977-c3a5-5de9-aba8-ff164ec412d5",
+            "label": "USES"
+          }
+        ]
+      }
+    }
+  },
+  "outcome": "PASSED",
+  "duration_seconds": 1.953656
+}

@@ -1,0 +1,135 @@
+{
+  "id": "util_002_sequence",
+  "timestamp": "2026-01-08T10:16:07.915168",
+  "input_scenario": {
+    "id": "util_002_sequence",
+    "description": "Verify preservation of order of operations",
+    "user_text": "To fix the bug: 1. Stop the worker. 2. Flush Redis. 3. Restart the worker.",
+    "ai_text": "Good plan.",
+    "expected_recall": "Flush Redis",
+    "validation_type": "logical_flow",
+    "notes": "We need to check if the graph links Stop -> Flush -> Restart."
+  },
+  "steps": {
+    "scrape": {
+      "platform": "test_suite",
+      "url": "file:///Users/rob/Development/ContextOS/tests/fixtures/universal_chat.html",
+      "messages": [
+        {
+          "role": "user",
+          "content": "To fix the bug: 1. Stop the worker. 2. Flush Redis. 3. Restart the worker.",
+          "timestamp": "2026-01-08T15:16:08.244Z"
+        },
+        {
+          "role": "assistant",
+          "content": "Good plan.",
+          "timestamp": "2026-01-08T15:16:08.244Z"
+        }
+      ]
+    },
+    "ingest_response": {
+      "status": 200,
+      "body": {
+        "job_id": "queued",
+        "status": "accepted"
+      }
+    },
+    "recall_result": {
+      "status": "success",
+      "injection_text": "## 🧠 CONTEXTOS RECALL\n- 🧩 **Found:** [Action] Flush Redis (Impact: Clearing Redis cache)\n\n- 📦 **Artifact Found:** fix_bug_steps.txt\n  (Context: Extracted from Kimball Structure Expert)\n  ```text\n{\"timeout\": \"5000ms\", \"retry_count\": 3}ignment Verification\n\nYou are a sen\n  ```\n\n- ⚡ **Found:** Flush Redis: Flush Redis.\n  └── `[NEXT_STEP]` → Stop the worker (Step)\n  └── `[NEXT_STEP]` → Restart the worker (Step)\n  └── `[NEXT_STEP]` → Stop Worker (Step)\n  └── `[NEXT_STEP]` → Restart Worker (Step)\n  └── `[NEXT_STEP]` → Stop the Worker (Step)\n\n- 🧩 **Found:** User set the timeout to 5000ms and the retry count to 3 for the production DB\n\n- 📦 **Artifact Found:** Docker Config\n  (Context: Configuration for fixing Docker)\n  ```json\n{\"timeout\": \"5000ms\", \"retry_count\": 3}ignment Verification\n\nYou are a senior product engineer + QA auditor. Your job is to verify this codebase implements the MVP described below and does NOT drift into out-of-scope or high-risk functionality.\n\n## Reference: Locked MVP Requirements (must treat as source of truth)\n\nProduct: SkinSignal (adult eczema wellness tool)\nCore thesis: learn personal baseline variance with low-friction signals, then switch from daily Learning Mode to change-only Monitoring Mode.\nHard constraints:\n- NOT diagnostic, NOT treatment guidance, NOT severity scoring.\n- Single daily user input in Learning Mode only (<= 10 seconds).\n- Tone selection affects COPY ONLY, never logic.\n- Gamification is subtle: Signal Strength Meter only. No streaks, no counters, no guilt loops.\n- Passive signals allowed in MVP: sleep duration/disruption, weather volatility (Δ), routine disruption (calendar/time), coarse travel detection (significant location change only).\n- Explicit exclusions: photos/skin analysis, microphone, text sentiment, GPS trails, medical records, medication data, wearable dependency.\n- Risk representation: 3 bands (Low/Moderate/Elevated), no numeric risk score in UI, no “predict/prevent” language.\n- Modes:\n  - Learning Mode: daily prompt + passive collection, exits after 7–14 days + >=70% coverage + stable baseline variance + passive signals stop materially shifting expectations.\n  - Monitoring Mode: no daily prompts, alerts only when risk band changes / sustained deviation / environmental shock. Must show status (“Monitoring quietly” etc.) and allow manual override: return to daily, pause, silent.\n- Recalibration triggers: travel, seasonal boundary, inactivity gap, repeated unexplained deviations; must message user “recalibrating”.\n\n## Task\n\n1) Inventory the codebase:\n   - Identify entrypoints, main modules, domain layers, data storage, permission flows, notification scheduling, and any ML/heuristics.\n   - Produce a short architecture map (components + responsibilities).\n\n2) Requirements traceability:\n   - For each MVP requirement above, state:\n     - ✅ Implemented (with file paths + function/class names)\n     - ⚠️ Partially implemented (what’s missing)\n     - ❌ Missing\n     - 🚫 Violated (conflicts with plan; must be removed or redesigned)\n   - This should be a checklist with evidence.\n\n3) Detect drift / risk:\n   - Find any features that imply diagnosis, severity scoring, prediction/prevention claims, treatment guidance, or high-risk data collection.\n   - Flag any usage of: photos, camera ML, microphone, GPS trails, text sentiment, medication inputs, wearable dependency, clinical risk calculators, numeric risk scores.\n   - For each drift item: give exact file references + why it violates the plan.\n\n4) Verify the Learning → Monitoring switch:\n   - Locate the mode machine / state logic.\n   - Confirm exit criteria exist and match the plan (7–14d, >=70% input coverage, stable baseline variance, passive stability).\n   - Confirm Monitoring Mode suppresses daily prompts.\n   - Confirm alerts only fire on “change” triggers.\n   - Confirm status indicator exists and user controls exist (return to daily, pause, silent).\n\n5) Verify baseline variance approach:\n   - Identify how the daily tap is encoded (must be ordinal buckets, not a numeric severity score exposed to users).\n   - Identify how variance/stability is computed (rolling window variance or equivalent) and how “materially shifts expectations” is approximated.\n   - If ML is present, verify it is minimal and explainable.\n\n6) Verify tone system:\n   - Ensure tone only changes copy/strings.\n   - Confirm logic paths are not branched by tone.\n   - If tone changes behavior, mark as 🚫 violated and propose fix.\n\n7) Verify notifications:\n   - Learning Mode: one quiet daily prompt, user-adjustable time.\n   - Monitoring Mode: change-only alerts.\n   - Ensure defaults align to “quiet” and language avoids urgency inflation.\n\n8) Produce an actio\n  ```\n\n---\n",
+      "graph_data": {
+        "nodes": [
+          {
+            "id": "059dfeb0-09a0-4fc4-ad68-a4468364e9a4",
+            "label": "[Action] Flush Redis...",
+            "type": "Fact",
+            "content": "[Action] Flush Redis (Impact: Clearing Redis cache)"
+          },
+          {
+            "id": "7188a76d-3f2a-5e50-8f22-ed9e62ec6c5a",
+            "label": "fix_bug_steps.txt",
+            "type": "Artifact",
+            "content": "{\"timeout\": \"5000ms\", \"retry_count\": 3}ignment Verification\n\nYou are a sen"
+          },
+          {
+            "id": "b3b7ef3d-292f-5961-8ec4-86973f0967f9",
+            "label": "Flush Redis: Flush R...",
+            "type": "Step",
+            "content": "Flush Redis: Flush Redis."
+          },
+          {
+            "id": "0b7eb89a-ed50-5f33-97bc-14537be95228",
+            "label": "Stop the worker",
+            "type": "Step",
+            "content": "Stop the worker"
+          },
+          {
+            "id": "b57f9415-6d12-50da-8897-3eb91b590008",
+            "label": "Restart the worker",
+            "type": "Step",
+            "content": "Restart the worker"
+          },
+          {
+            "id": "a33e2493-6c18-5291-b0cf-78ea9947bd26",
+            "label": "Stop Worker",
+            "type": "Step",
+            "content": "Stop Worker"
+          },
+          {
+            "id": "40776e65-8ed6-53b2-acb9-911442fd6a8a",
+            "label": "Restart Worker",
+            "type": "Step",
+            "content": "Restart Worker"
+          },
+          {
+            "id": "8b2ad002-5c85-5726-a599-8b21776bb465",
+            "label": "Stop the Worker",
+            "type": "Step",
+            "content": "Stop the Worker"
+          },
+          {
+            "id": "5b92b42a-3be0-468a-beff-970fa33f27cf",
+            "label": "User set the timeout...",
+            "type": "Fact",
+            "content": "User set the timeout to 5000ms and the retry count to 3 for the production DB"
+          },
+          {
+            "id": "b14ecc10-48b2-52dc-a4db-6423063d0b7c",
+            "label": "Docker Config",
+            "type": "Artifact",
+            "content": "{\"timeout\": \"5000ms\", \"retry_count\": 3}ignment Verification\n\nYou are a senior product engineer + QA auditor. Your job is to verify this codebase implements the MVP described below and does NOT drift into out-of-scope or high-risk functionality.\n\n## Reference: Locked MVP Requirements (must treat as source of truth)\n\nProduct: SkinSignal (adult eczema wellness tool)\nCore thesis: learn personal baseline variance with low-friction signals, then switch from daily Learning Mode to change-only Monitoring Mode.\nHard constraints:\n- NOT diagnostic, NOT treatment guidance, NOT severity scoring.\n- Single daily user input in Learning Mode only (<= 10 seconds).\n- Tone selection affects COPY ONLY, never logic.\n- Gamification is subtle: Signal Strength Meter only. No streaks, no counters, no guilt loops.\n- Passive signals allowed in MVP: sleep duration/disruption, weather volatility (Δ), routine disruption (calendar/time), coarse travel detection (significant location change only).\n- Explicit exclusions: photos/skin analysis, microphone, text sentiment, GPS trails, medical records, medication data, wearable dependency.\n- Risk representation: 3 bands (Low/Moderate/Elevated), no numeric risk score in UI, no “predict/prevent” language.\n- Modes:\n  - Learning Mode: daily prompt + passive collection, exits after 7–14 days + >=70% coverage + stable baseline variance + passive signals stop materially shifting expectations.\n  - Monitoring Mode: no daily prompts, alerts only when risk band changes / sustained deviation / environmental shock. Must show status (“Monitoring quietly” etc.) and allow manual override: return to daily, pause, silent.\n- Recalibration triggers: travel, seasonal boundary, inactivity gap, repeated unexplained deviations; must message user “recalibrating”.\n\n## Task\n\n1) Inventory the codebase:\n   - Identify entrypoints, main modules, domain layers, data storage, permission flows, notification scheduling, and any ML/heuristics.\n   - Produce a short architecture map (components + responsibilities).\n\n2) Requirements traceability:\n   - For each MVP requirement above, state:\n     - ✅ Implemented (with file paths + function/class names)\n     - ⚠️ Partially implemented (what’s missing)\n     - ❌ Missing\n     - 🚫 Violated (conflicts with plan; must be removed or redesigned)\n   - This should be a checklist with evidence.\n\n3) Detect drift / risk:\n   - Find any features that imply diagnosis, severity scoring, prediction/prevention claims, treatment guidance, or high-risk data collection.\n   - Flag any usage of: photos, camera ML, microphone, GPS trails, text sentiment, medication inputs, wearable dependency, clinical risk calculators, numeric risk scores.\n   - For each drift item: give exact file references + why it violates the plan.\n\n4) Verify the Learning → Monitoring switch:\n   - Locate the mode machine / state logic.\n   - Confirm exit criteria exist and match the plan (7–14d, >=70% input coverage, stable baseline variance, passive stability).\n   - Confirm Monitoring Mode suppresses daily prompts.\n   - Confirm alerts only fire on “change” triggers.\n   - Confirm status indicator exists and user controls exist (return to daily, pause, silent).\n\n5) Verify baseline variance approach:\n   - Identify how the daily tap is encoded (must be ordinal buckets, not a numeric severity score exposed to users).\n   - Identify how variance/stability is computed (rolling window variance or equivalent) and how “materially shifts expectations” is approximated.\n   - If ML is present, verify it is minimal and explainable.\n\n6) Verify tone system:\n   - Ensure tone only changes copy/strings.\n   - Confirm logic paths are not branched by tone.\n   - If tone changes behavior, mark as 🚫 violated and propose fix.\n\n7) Verify notifications:\n   - Learning Mode: one quiet daily prompt, user-adjustable time.\n   - Monitoring Mode: change-only alerts.\n   - Ensure defaults align to “quiet” and language avoids urgency inflation.\n\n8) Produce an actio"
+          }
+        ],
+        "links": [
+          {
+            "source": "b3b7ef3d-292f-5961-8ec4-86973f0967f9",
+            "target": "0b7eb89a-ed50-5f33-97bc-14537be95228",
+            "label": "NEXT_STEP"
+          },
+          {
+            "source": "b3b7ef3d-292f-5961-8ec4-86973f0967f9",
+            "target": "b57f9415-6d12-50da-8897-3eb91b590008",
+            "label": "NEXT_STEP"
+          },
+          {
+            "source": "b3b7ef3d-292f-5961-8ec4-86973f0967f9",
+            "target": "a33e2493-6c18-5291-b0cf-78ea9947bd26",
+            "label": "NEXT_STEP"
+          },
+          {
+            "source": "b3b7ef3d-292f-5961-8ec4-86973f0967f9",
+            "target": "40776e65-8ed6-53b2-acb9-911442fd6a8a",
+            "label": "NEXT_STEP"
+          },
+          {
+            "source": "b3b7ef3d-292f-5961-8ec4-86973f0967f9",
+            "target": "8b2ad002-5c85-5726-a599-8b21776bb465",
+            "label": "NEXT_STEP"
+          }
+        ]
+      }
+    }
+  },
+  "outcome": "PASSED",
+  "duration_seconds": 0.836253
+}

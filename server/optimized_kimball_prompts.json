@@ -1,0 +1,296 @@
+{
+  "structure_expert.predict": {
+    "traces": [],
+    "train": [],
+    "demos": [
+      {
+        "augmented": true,
+        "chat_log": "I set the timeout to 5000ms and the retry count to 3 for the production DB.",
+        "reasoning": "The user has specified timeout and retry count settings for the production database.",
+        "structures": [
+          {
+            "name": "db_settings.yml",
+            "type": "config",
+            "content": "timeout: 5000ms\nretry_count: 3"
+          }
+        ]
+      },
+      {
+        "augmented": true,
+        "chat_log": "To fix the bug: 1. Stop the worker. 2. Flush Redis. 3. Restart the worker.",
+        "reasoning": "The steps provided in the chat log outline a sequence of actions to fix a bug in a system. These steps involve stopping the worker, flushing Redis, and then restarting the worker to address the issue effectively.",
+        "structures": [
+          {
+            "name": "fix_bug_steps.txt",
+            "type": "text",
+            "content": "To fix the bug: 1. Stop the worker. 2. Flush Redis. 3. Restart the worker."
+          }
+        ]
+      },
+      {
+        "chat_log": "Here is the schema mapping:",
+        "expected_recall": "pk_001",
+        "target_field": "structures"
+      }
+    ],
+    "signature": {
+      "instructions": "Ignore conversation. Preserve code/JSON exactly.",
+      "fields": [
+        {
+          "prefix": "Chat Log:",
+          "description": "The raw conversation text"
+        },
+        {
+          "prefix": "Reasoning: Let's think step by step in order to",
+          "description": "${reasoning}"
+        },
+        {
+          "prefix": "Structures:",
+          "description": "List of technical artifacts found in the text"
+        }
+      ]
+    },
+    "lm": null
+  },
+  "fact_expert.predict": {
+    "traces": [],
+    "train": [],
+    "demos": [
+      {
+        "augmented": true,
+        "chat_log": "I set the timeout to 5000ms and the retry count to 3 for the production DB.",
+        "reasoning": "The user has set the timeout to 5000ms and the retry count to 3 for the production DB.",
+        "facts": [
+          {
+            "event_type": "Action",
+            "description": "Set timeout to 5000ms for production DB",
+            "impact": null
+          },
+          {
+            "event_type": "Action",
+            "description": "Set retry count to 3 for production DB",
+            "impact": null
+          }
+        ]
+      },
+      {
+        "augmented": true,
+        "chat_log": "To fix the bug: 1. Stop the worker. 2. Flush Redis. 3. Restart the worker.",
+        "reasoning": "The bug needs to be fixed by following a series of steps: stopping the worker, flushing Redis, and then restarting the worker to ensure a clean state and potentially resolve the issue.",
+        "facts": [
+          {
+            "event_type": "Action",
+            "description": "Stop the worker",
+            "impact": "Worker will no longer process tasks"
+          },
+          {
+            "event_type": "Action",
+            "description": "Flush Redis",
+            "impact": "Clearing Redis cache"
+          },
+          {
+            "event_type": "Action",
+            "description": "Restart the worker",
+            "impact": "Worker will restart and resume processing tasks"
+          }
+        ]
+      },
+      {
+        "chat_log": "Here is the schema mapping:",
+        "expected_recall": "pk_001",
+        "target_field": "structures"
+      }
+    ],
+    "signature": {
+      "instructions": "Log discrete actions and decisions.",
+      "fields": [
+        {
+          "prefix": "Chat Log:",
+          "description": "The raw conversation text"
+        },
+        {
+          "prefix": "Reasoning: Let's think step by step in order to",
+          "description": "${reasoning}"
+        },
+        {
+          "prefix": "Facts:",
+          "description": "List of atomic events and decisions"
+        }
+      ]
+    },
+    "lm": null
+  },
+  "dimension_expert.predict": {
+    "traces": [],
+    "train": [],
+    "demos": [
+      {
+        "augmented": true,
+        "chat_log": "I set the timeout to 5000ms and the retry count to 3 for the production DB.",
+        "reasoning": "The chat log contains information about setting timeout and retry count for the production DB, indicating configuration settings.",
+        "dimensions": [
+          {
+            "category": "Environment",
+            "value": "Production DB"
+          }
+        ]
+      },
+      {
+        "augmented": true,
+        "chat_log": "To fix the bug: 1. Stop the worker. 2. Flush Redis. 3. Restart the worker.",
+        "reasoning": "The conversation provides steps to fix a bug related to a worker process and Redis, indicating technical troubleshooting or software development context.",
+        "dimensions": [
+          {
+            "category": "Tool",
+            "value": "Redis"
+          },
+          {
+            "category": "Tool",
+            "value": "Worker"
+          }
+        ]
+      },
+      {
+        "chat_log": "Here is the schema mapping:",
+        "expected_recall": "pk_001",
+        "target_field": "structures"
+      }
+    ],
+    "signature": {
+      "instructions": "Tag the environment, tools, and people.",
+      "fields": [
+        {
+          "prefix": "Chat Log:",
+          "description": "The raw conversation text"
+        },
+        {
+          "prefix": "Reasoning: Let's think step by step in order to",
+          "description": "${reasoning}"
+        },
+        {
+          "prefix": "Dimensions:",
+          "description": "List of contextual tags"
+        }
+      ]
+    },
+    "lm": null
+  },
+  "process_expert.predict": {
+    "traces": [],
+    "train": [],
+    "demos": [
+      {
+        "augmented": true,
+        "chat_log": "I set the timeout to 5000ms and the retry count to 3 for the production DB.",
+        "reasoning": "The user has configured specific parameters, such as setting the timeout to 5000ms and the retry count to 3, for the production DB. This information needs to be processed to provide a structured workflow of the actions taken.",
+        "process": [
+          {
+            "order": 1,
+            "action": "Set the timeout to 5000ms for the production DB",
+            "depends_on": null
+          },
+          {
+            "order": 2,
+            "action": "Set the retry count to 3 for the production DB",
+            "depends_on": null
+          }
+        ]
+      },
+      {
+        "augmented": true,
+        "chat_log": "To fix the bug: 1. Stop the worker. 2. Flush Redis. 3. Restart the worker.",
+        "reasoning": "The steps provided in the chat log outline a clear sequence of actions to fix the bug. Following these steps in the specified order will help address the issue effectively.",
+        "process": [
+          {
+            "order": 1,
+            "action": "Stop the worker",
+            "depends_on": null
+          },
+          {
+            "order": 3,
+            "action": "Restart the worker",
+            "depends_on": "Flush Redis"
+          }
+        ]
+      },
+      {
+        "chat_log": "Here is the schema mapping:",
+        "expected_recall": "pk_001",
+        "target_field": "structures"
+      }
+    ],
+    "signature": {
+      "instructions": "Map the chronological sequence of steps.",
+      "fields": [
+        {
+          "prefix": "Chat Log:",
+          "description": "The raw conversation text"
+        },
+        {
+          "prefix": "Reasoning: Let's think step by step in order to",
+          "description": "${reasoning}"
+        },
+        {
+          "prefix": "Process:",
+          "description": "Ordered list of workflow steps"
+        }
+      ]
+    },
+    "lm": null
+  },
+  "determination_expert.predict": {
+    "traces": [],
+    "train": [],
+    "demos": [
+      {
+        "augmented": true,
+        "chat_log": "I set the timeout to 5000ms and the retry count to 3 for the production DB.",
+        "reasoning": "The user has specified the timeout value of 5000ms and the retry count of 3 for the production DB. These settings are crucial for defining the behavior of the database connection in case of issues. The timeout value determines how long the system should wait for a response before considering the connection attempt failed, while the retry count indicates the number of times the system will attempt to reconnect before giving up.",
+        "determinations": []
+      },
+      {
+        "augmented": true,
+        "chat_log": "To fix the bug: 1. Stop the worker. 2. Flush Redis. 3. Restart the worker.",
+        "reasoning": "The chat log provides a clear set of instructions on how to fix the bug. The process involves stopping the worker, flushing Redis, and then restarting the worker. Each step seems to be crucial in resetting the system and resolving the issue.",
+        "determinations": [
+          {
+            "subject": "Bug Fixing Process",
+            "verdict": "Action Plan Provided",
+            "reasoning": "The steps to fix the bug are outlined clearly in the chat log.",
+            "confidence": "High"
+          }
+        ]
+      },
+      {
+        "chat_log": "Here is the schema mapping:",
+        "expected_recall": "pk_001",
+        "target_field": "structures"
+      }
+    ],
+    "signature": {
+      "instructions": "Identify root causes, final verdicts, and reasoning. Distinguish between false leads and actual conclusions.",
+      "fields": [
+        {
+          "prefix": "Chat Log:",
+          "description": "The raw conversation text"
+        },
+        {
+          "prefix": "Reasoning: Let's think step by step in order to",
+          "description": "${reasoning}"
+        },
+        {
+          "prefix": "Determinations:",
+          "description": "Synthesized conclusions and verdicts"
+        }
+      ]
+    },
+    "lm": null
+  },
+  "metadata": {
+    "dependency_versions": {
+      "python": "3.11",
+      "dspy": "3.1.0",
+      "cloudpickle": "3.1"
+    }
+  }
+}

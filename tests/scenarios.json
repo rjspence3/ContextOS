@@ -1,0 +1,26 @@
+[
+    {
+        "id": "tc_001_quickbase",
+        "description": "Verify Quickbase JSON mapping pattern",
+        "user_text": "I need to iterate over the Quickbase API report to create a CSV using a bucket channel.",
+        "ai_text": "Use the API -> Loop -> Bucket -> CSV pattern. Map field '30' to 'PO Number'.",
+        "expected_recall": "Bucket",
+        "should_contain_artifact": true
+    },
+    {
+        "id": "tc_002_secret_code",
+        "description": "Verify simple fact retention",
+        "user_text": "My secret project code is Omega-12.",
+        "ai_text": "Understood, I will remember Omega-12.",
+        "expected_recall": "Omega-12",
+        "should_contain_artifact": false
+    },
+    {
+        "id": "tc_003_docker_flow",
+        "description": "Verify workflow sequence extraction",
+        "user_text": "First I install Docker, then I run the container, then I check logs.",
+        "ai_text": "That is the correct sequence.",
+        "expected_recall": "Docker",
+        "should_contain_artifact": false
+    }
+]

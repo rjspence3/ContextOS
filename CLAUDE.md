@@ -1,6 +1,9 @@
-# ContextOS
+<!-- AUTO-GENERATED from ports.json — do not edit manually -->
+<!-- Regenerate: python3 ~/Development/generate_claude_md.py --apply -->
 
-Unknown project.
+# Context Os
+
+Project.
 
 ---
 
@@ -14,7 +17,10 @@ Unknown project.
 
 ## Local Access
 
-No registered services. Register with `local-dev register` if needed.
+No registered services. Register with:
+```bash
+local-dev register <slug> <type> "<command>"
+```
 
 ---
 
@@ -69,4 +75,4 @@ tests/
 
 ## Notes
 
-- Tech stack: Unknown
+- See README.md for detailed documentation

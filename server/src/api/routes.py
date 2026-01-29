@@ -36,6 +36,7 @@ async def get_context(agent_type: str = "general"):
 class RecallRequest(BaseModel):
     query: str
     limit: int = 5
+    filter_url: str | None = None
 
 class GraphData(BaseModel):
     nodes: list[dict]
@@ -57,7 +58,11 @@ async def recall_memory(request: RecallRequest):
         
         # 1. Run the Hybrid Search
         # Now returns a dict {"text": ..., "graph": ...}
-        result = brain.hybrid_search(request.query, request.limit)
+        result = brain.hybrid_search(
+            request.query, 
+            limit=request.limit, 
+            filter_url=request.filter_url
+        )
         
         return {
             "status": "success",

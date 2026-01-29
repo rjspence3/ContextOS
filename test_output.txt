@@ -1,0 +1,190 @@
+/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/site-packages/pytest_asyncio/plugin.py:208: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts ==============================
+platform darwin -- Python 3.11.6, pytest-8.3.3, pluggy-1.6.0 -- /Library/Frameworks/Python.framework/Versions/3.11/bin/python3.11
+cachedir: .pytest_cache
+rootdir: /Users/rob/Development/ContextOS
+plugins: asyncio-0.24.0, cov-5.0.0, anyio-4.9.0, env-1.1.5, playwright-0.7.0, mock-3.12.0, base-url-2.1.0
+asyncio: mode=Mode.STRICT, default_loop_scope=None
+collecting ... collected 3 items
+
+tests/test_utility.py::test_memory_utility[scenario0] FAILED             [ 33%]
+tests/test_utility.py::test_memory_utility[scenario1] FAILED             [ 66%]
+tests/test_utility.py::test_memory_utility[scenario2] FAILED             [100%]
+
+=================================== FAILURES ===================================
+________________________ test_memory_utility[scenario0] ________________________
+
+scenario = {'ai_text': 'Confirmed settings.', 'description': 'Verify retrieval of specific configuration values', 'expected_recall': '5000ms', 'id': 'util_001_needle', ...}
+
+    @pytest.mark.parametrize("scenario", load_utility_scenarios())
+    def test_memory_utility(scenario):
+        print(f"\n🧠 Testing Utility: {scenario['description']}")
+    
+        # 1. Ingest (Simulated)
+        payload = {
+            "platform": "test_utility",
+            "content": f"User: {scenario['user_text']}\nAssistant: {scenario['ai_text']}",
+            "url": "http://utility-test"
+        }
+        requests.post(f"{API_URL}/ingest", json=payload)
+    
+        # 2. Wait for processing (Quality takes a moment)
+        time.sleep(5)
+    
+        # 3. Recall
+        res = requests.post(f"{API_URL}/recall", json={"query": scenario['expected_recall']})
+        data = res.json()
+        injection_text = data.get("injection_text", "")
+        graph_data = data.get("graph_data", {})
+    
+        # 4. Strict Validation Logic
+    
+        # Check A: The Needle (Did we lose the detail?)
+        if scenario['expected_recall'] not in injection_text:
+>           pytest.fail(f"❌ COMPRESSION LOSS: Searched for '{scenario['expected_recall']}' but it was compressed away.\nResult: {injection_text}")
+E           Failed: ❌ COMPRESSION LOSS: Searched for '5000ms' but it was compressed away.
+E           Result: ## 🧠 CONTEXTOS RECALL
+E           - 🧩 **Found:** User's secret project code is Omega-12
+E           
+E           - 📦 **Artifact Found:** Docker Config
+E             (Context: Configuration for fixing Docker)
+E             ```json
+E           {"layer_1": {"layer_2": [{"id": "04931f68-f56e-450b-ae9a-e8ae9c78bb89", "val": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}, {"id": "f186266f-e2e6-4d93-b064-d04bdd47ac24", "val": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}, {"id": "4147b001-0df3-4b... (truncated for brevity)}}
+E             ```
+E           
+E           - 🔗 **Found:** Omega-12
+E           
+E           - 🧩 **Found:** User has a secret project code called Omega-12
+E           
+E           - 📦 **Artifact Found:** Quickbase API CSV Pattern
+E             (Context: Pattern for creating a CSV from Quickbase API report)
+E             ```pattern
+E           API -> Loop -> Bucket -> CSV
+E             ```
+E           
+E           ---
+
+tests/test_utility.py:37: Failed
+----------------------------- Captured stdout call -----------------------------
+
+🧠 Testing Utility: Verify retrieval of specific configuration values
+________________________ test_memory_utility[scenario1] ________________________
+
+scenario = {'ai_text': 'Good plan.', 'description': 'Verify preservation of order of operations', 'expected_recall': 'Flush Redis', 'id': 'util_002_sequence', ...}
+
+    @pytest.mark.parametrize("scenario", load_utility_scenarios())
+    def test_memory_utility(scenario):
+        print(f"\n🧠 Testing Utility: {scenario['description']}")
+    
+        # 1. Ingest (Simulated)
+        payload = {
+            "platform": "test_utility",
+            "content": f"User: {scenario['user_text']}\nAssistant: {scenario['ai_text']}",
+            "url": "http://utility-test"
+        }
+        requests.post(f"{API_URL}/ingest", json=payload)
+    
+        # 2. Wait for processing (Quality takes a moment)
+        time.sleep(5)
+    
+        # 3. Recall
+        res = requests.post(f"{API_URL}/recall", json={"query": scenario['expected_recall']})
+        data = res.json()
+        injection_text = data.get("injection_text", "")
+        graph_data = data.get("graph_data", {})
+    
+        # 4. Strict Validation Logic
+    
+        # Check A: The Needle (Did we lose the detail?)
+        if scenario['expected_recall'] not in injection_text:
+>           pytest.fail(f"❌ COMPRESSION LOSS: Searched for '{scenario['expected_recall']}' but it was compressed away.\nResult: {injection_text}")
+E           Failed: ❌ COMPRESSION LOSS: Searched for 'Flush Redis' but it was compressed away.
+E           Result: ## 🧠 CONTEXTOS RECALL
+E           - 🧩 **Found:** User checks logs after running the container
+E           
+E           - 📦 **Artifact Found:** Docker Config
+E             (Context: Configuration for fixing Docker)
+E             ```json
+E           {"layer_1": {"layer_2": [{"id": "04931f68-f56e-450b-ae9a-e8ae9c78bb89", "val": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}, {"id": "f186266f-e2e6-4d93-b064-d04bdd47ac24", "val": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}, {"id": "4147b001-0df3-4b... (truncated for brevity)}}
+E             ```
+E           
+E           - 🔗 **Found:** Omega-12
+E           
+E           - 🧩 **Found:** User is trying to fix Docker
+E           
+E           - 📦 **Artifact Found:** Quickbase Fix
+E             (Context: Fix method for Quickbase)
+E             ```text
+E           Quickbase Bucket pattern: API -> Loop -> bucket table -> CSV
+E             ```
+E           
+E           ---
+
+tests/test_utility.py:37: Failed
+----------------------------- Captured stdout call -----------------------------
+
+🧠 Testing Utility: Verify preservation of order of operations
+________________________ test_memory_utility[scenario2] ________________________
+
+scenario = {'ai_text': '```json\n{"user_id": "pk_001", "email": "text"}\n```', 'description': 'Verify Artifact preservation without summarization', 'expected_recall': 'pk_001', 'id': 'util_003_raw_code', ...}
+
+    @pytest.mark.parametrize("scenario", load_utility_scenarios())
+    def test_memory_utility(scenario):
+        print(f"\n🧠 Testing Utility: {scenario['description']}")
+    
+        # 1. Ingest (Simulated)
+        payload = {
+            "platform": "test_utility",
+            "content": f"User: {scenario['user_text']}\nAssistant: {scenario['ai_text']}",
+            "url": "http://utility-test"
+        }
+        requests.post(f"{API_URL}/ingest", json=payload)
+    
+        # 2. Wait for processing (Quality takes a moment)
+        time.sleep(5)
+    
+        # 3. Recall
+        res = requests.post(f"{API_URL}/recall", json={"query": scenario['expected_recall']})
+        data = res.json()
+        injection_text = data.get("injection_text", "")
+        graph_data = data.get("graph_data", {})
+    
+        # 4. Strict Validation Logic
+    
+        # Check A: The Needle (Did we lose the detail?)
+        if scenario['expected_recall'] not in injection_text:
+>           pytest.fail(f"❌ COMPRESSION LOSS: Searched for '{scenario['expected_recall']}' but it was compressed away.\nResult: {injection_text}")
+E           Failed: ❌ COMPRESSION LOSS: Searched for 'pk_001' but it was compressed away.
+E           Result: ## 🧠 CONTEXTOS RECALL
+E           - 🧩 **Found:** User's secret project code is Omega-12
+E           
+E           - 📦 **Artifact Found:** Field Mapping
+E             (Context: Mapping details for CSV creation)
+E             ```mapping
+E           Field '30' mapped to 'PO Number'
+E             ```
+E           
+E           - 🔗 **Found:** Omega-12
+E           
+E           - 🧩 **Found:** Map field '30' to 'PO Number'.
+E           
+E           - 📦 **Artifact Found:** Quickbase Fix
+E             (Context: Fix method for Quickbase)
+E             ```text
+E           Quickbase Bucket pattern: API -> Loop -> bucket table -> CSV
+E             ```
+E           
+E           ---
+
+tests/test_utility.py:37: Failed
+----------------------------- Captured stdout call -----------------------------
+
+🧠 Testing Utility: Verify Artifact preservation without summarization
+=========================== short test summary info ============================
+FAILED tests/test_utility.py::test_memory_utility[scenario0] - Failed: ❌ COM...
+FAILED tests/test_utility.py::test_memory_utility[scenario1] - Failed: ❌ COM...
+FAILED tests/test_utility.py::test_memory_utility[scenario2] - Failed: ❌ COM...
+============================== 3 failed in 16.60s ==============================

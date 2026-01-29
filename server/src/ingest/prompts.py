@@ -9,6 +9,7 @@ Target Attributes to Extract:
    - Event (type, description, date, outcome)
    - Document (name, title)
    - **Tool** (name, vendor, purpose)
+   - **Step** (description, sequence_index)
    
 2. **Relationships**:
    - WORKS_ON (Person -> Project)
@@ -17,16 +18,20 @@ Target Attributes to Extract:
    - **USES** (Person -> Tool)
    - BLOCKED_BY_PROJECT (Project -> Project)
    - BLOCKED_BY_EVENT (Project -> Event)
+   - **NEXT_STEP** (Step -> Step)
    
 3. **Facts**:
    - Atomic truths about the User or their World (e.g., "User prefers Python", "User is working on the Audit Report").
    - **Technical Decisions & Patterns**: Capture specific technical solutions found/decided (e.g., "Quickbase Bucket pattern: API -> Loop -> bucket table -> CSV").
    - Assign a confidence score (0.0 - 1.0).
-
+   - **PRESERVE EXACT DETAILS**: Do not summarize away specific technical values like IDs, timeouts, potential error codes, or version numbers. (e.g. "5000ms", "id: 30", "retry count: 3").
+   
 4. **Artifacts**:
    - Raw technical data that SHOULD NOT be summarized.
    - JSON schemas, Code Snippets, Log Errors, Column Mappings, SQL Queries.
-   - Extract the content VERBATIM.
+   - If the text contains a code block (```...```), it MUST become an Artifact.
+   - Extract the content VERBATIM. DO NOT MODIFY OR SUMMARIZE.
+   - Type should be strictly: 'json', 'code', 'log', 'query', or 'other'.
 
 Instructions:
 - Return valid JSON strictly matching this structure:
@@ -37,6 +42,12 @@ Instructions:
       "type": "Person",
       "name": "Jane Doe",
       "properties": {"role": "Engineer"}
+    },
+    {
+      "id": "s1",
+      "type": "Step",
+      "name": "Restart Service",
+      "properties": {"sequence_index": 1, "description": "Restart the worker service"}
     }
   ],
   "relationships": [
@@ -44,6 +55,11 @@ Instructions:
       "from_id": "e1",
       "to_id": "p1",
       "type": "WORKS_ON"
+    },
+    {
+      "from_id": "s1",
+      "to_id": "s2",
+      "type": "NEXT_STEP"
     }
   ],
   "facts": [
@@ -71,5 +87,5 @@ EXTRACTION_USER_PROMPT = """
 Analyze this transcript:
 {transcript}
 
-Return JSON with keys: "entities", "relationships", "facts".
+Return JSON with keys: "entities", "relationships", "facts", "artifacts".
 """

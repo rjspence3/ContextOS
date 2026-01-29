@@ -12,22 +12,23 @@ class BrainRecall:
         self.kuzu_client = get_kuzu_client()
         logger.info("BrainRecall initialized with shared DB clients.")
 
-    def hybrid_search(self, query: str, limit: int = 5) -> str:
+    def hybrid_search(self, query: str, limit: int = 5, filter_url: str = None) -> dict:
         """
         Performs vector search to find nodes, then graph traversal to find context.
-        Returns a formatted markdown block.
+        Returns a formatted dict with text and graph data.
         """
-        logger.info(f"🔎 Recalling: '{query}'")
+        logger.info(f"🔎 Recalling: '{query}' (Filter: {filter_url})")
         
         # Step A: Hybrid Search (FTS + Semantic)
         raw_limit = limit * 10
         
-        # 1. FTS (Exact Match) - Good for specific codes, API keys, unique identifiers
+        # 1. FTS (Exact Match)
         exact_matches = []
         try:
-            # We access the underlying table directly for FTS
-            # Note: exact_matches might duplicate semantic matches, but we dedup later
-            exact_matches = self.ldb_client.table.search(query, query_type="fts").limit(5).to_list()
+            fts_query = self.ldb_client.table.search(query, query_type="fts").limit(5)
+            if filter_url:
+                fts_query = fts_query.where(f"source = '{filter_url}'")
+            exact_matches = fts_query.to_list()
         except Exception as e:
             # FTS might fail if index doesn't exist or syntax error
             logger.debug(f"FTS search skipped: {e}")
@@ -35,13 +36,66 @@ class BrainRecall:
 
         # 2. Semantic Vector Search
         # Retrieve significantly more candidates to bypass duplicate/low-value anchor texts
-        semantic_matches = self.ldb_client.query(query, n_results=raw_limit)
+        # We perform manual embedding here so we can inject the .where() clause if needed
+        semantic_matches = []
+        try:
+            query_vec = self.ldb_client.func.compute_query_embeddings(query)[0]
+            sem_query = self.ldb_client.table.search(query_vec).limit(raw_limit)
+            if filter_url:
+                sem_query = sem_query.where(f"source = '{filter_url}'")
+            semantic_matches = sem_query.to_list()
+        except Exception as e:
+            logger.error(f"Vector search failed: {e}")
+            semantic_matches = []
+
+        # 3. NEW: Artifact "Boost" Search (KuzuDB)
+        # If the query looks technical, check if we have an Artifact containing that exact string.
+        # This bypasses vector ambiguity ("pk_001" might not have a strong vector match).
+        boost_matches = []
+        try:
+            if filter_url:
+                # FOCUSED SEARCH: Only look at nodes connected to this Source File
+                # We try to match matching 'url' property if it exists
+                artifact_boost_query = """
+                MATCH (a)
+                WHERE a.url = $url AND a.content CONTAINS $query
+                RETURN a.id, a.name, a.content, a.type
+                LIMIT 3
+                """
+                params = {"url": filter_url, "query": query}
+            else:
+                # GLOBAL SEARCH
+                artifact_boost_query = """
+                MATCH (a:Artifact)
+                WHERE a.content CONTAINS $query
+                RETURN a.id, a.name, a.content, a.type
+                LIMIT 3
+                """
+                params = {"query": query}
+            
+            # We execute this regardless of vector score
+            boost_res = self.kuzu_client.execute(artifact_boost_query, params)
+            while boost_res.has_next():
+                row = boost_res.get_next()
+                # row order matches RETURN: id, name, content, type
+                boost_matches.append({
+                    "id": row[0],
+                    "text": row[2],
+                    "type": "artifact",
+                    "score": 1.0, 
+                    "metadata": {"name": row[1], "type": row[3]}
+                })
+        except Exception as e:
+            logger.debug(f"Artifact boost search skipped: {e}")
         
-        # 3. Merge Results
-        results = exact_matches + semantic_matches
+        # 4. Merge Results (Boosted First)
+        results = boost_matches + exact_matches + semantic_matches
         
         if not results:
-            return "## 🧠 MEMORY SEARCH\nNo relevant memories found."
+            return {
+                "text": "## 🧠 MEMORY SEARCH\nNo relevant memories found.",
+                "graph": {"nodes": [], "links": []}
+            }
 
         # Buckets for diversification
         entities = []
@@ -53,6 +107,10 @@ class BrainRecall:
         
         # Deduplicate and sort into buckets
         for hit in results:
+            if not isinstance(hit, dict):
+                logger.warning(f"Unexpected hit type: {type(hit)} - {hit}")
+                continue
+                
             node_id = hit["id"]
             node_text = hit["text"]
             # LanceDB client 'query' returns items with 'type' field due to schema update
@@ -112,7 +170,9 @@ class BrainRecall:
                 graph_nodes.append({
                     "id": nid, 
                     "label": label, 
+                    "name": label,  # Explicitly add name
                     "type": ntype,
+                    "content": kwargs.get("content", ""),
                     **kwargs
                 })
                 graph_node_ids.add(nid)
@@ -144,14 +204,14 @@ class BrainRecall:
                         context_lines.append("  ```")
                         
                         # Graph Node
-                        add_node(node_id, a_name, "Artifact", full_text=a_content)
+                        add_node(node_id, a_name, "Artifact", content=a_content)
                     else:
                         # Fallback
                         context_lines.append(f"- 📦 **Artifact Found:** {node_text}")
-                        add_node(node_id, "Artifact", "Artifact", full_text=node_text)
+                        add_node(node_id, "Artifact", "Artifact", content=node_text)
                 except:
                     context_lines.append(f"- 📦 **Artifact Found:** {node_text}")
-                    add_node(node_id, "Unknown Artifact", "Artifact", full_text=node_text)
+                    add_node(node_id, "Unknown Artifact", "Artifact", content=node_text)
 
             else:
                 # Dynamic Type Handling (Fact, Step, Entity, etc.)
@@ -175,7 +235,7 @@ class BrainRecall:
                 context_lines.append(f"- {icon} **Found:** {node_text}")
                 
                 # Add node with correctly resolved type
-                add_node(node_id, node_text[:20]+"...", graph_type, full_text=node_text)
+                add_node(node_id, node_text[:20]+"...", graph_type, content=node_text)
 
             # Step B: 1-Hop Graph Traversal (The "Why")
             # "Go to this node in Kuzu and tell me what it is connected to (incoming or outgoing)"
@@ -209,7 +269,7 @@ class BrainRecall:
                         # Kuzu nodes should have random UUIDs usually.
                         t_id = target_id if target_id else f"syn_{target_name}"
                         
-                        add_node(t_id, target_name, target_type, full_text=target_name)
+                        add_node(t_id, target_name, target_type, content=target_name)
                         add_link(node_id, t_id, rel)
                         
                     else:

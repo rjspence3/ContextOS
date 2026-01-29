@@ -19,3 +19,4 @@ types-ujson==5.10.0.20250822
 numpy==1.26.4
 tantivy
 pyinstaller
+dspy-ai

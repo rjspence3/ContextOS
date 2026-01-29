@@ -5,13 +5,25 @@ import logging
 import re
 from typing import Any, Optional
 from datetime import datetime, timezone
+import queue
+import threading
+from dataclasses import dataclass
 
 from openai import OpenAI
 from tenacity import retry, stop_after_attempt, wait_exponential, before_sleep_log
 from src.api.schemas import IngestRequest, ExtractionResult
-from src.ingest.prompts import EXTRACTION_SYSTEM_PROMPT, EXTRACTION_USER_PROMPT
+# from src.ingest.prompts import EXTRACTION_SYSTEM_PROMPT, EXTRACTION_USER_PROMPT # Legacy
+from src.extraction.manager import KimballExtractor
+from src.extraction.adapter import KimballAdapter
 from src.db.kuzu_client import get_kuzu_client
 from src.db.lancedb_client import get_lancedb_client
+
+@dataclass
+class WriteJob:
+    extraction: ExtractionResult
+    fact_tuples: list[tuple[str, Any]]
+    job_id: str
+    source_url: str
 
 # Use a module-level logger. Configuration should happen at the app entry point.
 logger = logging.getLogger(__name__)
@@ -27,16 +39,35 @@ class IngestionPipeline:
     def __init__(self):
         self.kuzu = get_kuzu_client()
         self.lancedb = get_lancedb_client()
-        self._client: Optional[OpenAI] = None
+        self.extractor = KimballExtractor() # v1.3 Kimball Engine
+        
+        # Write Queue for Serialized DB Access
+        self.write_queue = queue.Queue()
+        self._start_worker()
 
-    @property
-    def client(self) -> OpenAI:
-        if not self._client:
-            api_key = os.getenv("OPENAI_API_KEY")
-            if not api_key:
-                raise ValueError("OPENAI_API_KEY environment variable is not set.")
-            self._client = OpenAI(api_key=api_key)
-        return self._client
+    def _start_worker(self):
+        """Starts the background worker thread for DB writes."""
+        def worker():
+            logger.info("Write Worker started.")
+            while True:
+                job: Optional[WriteJob] = self.write_queue.get()
+                if job is None: # Poison pill
+                    break
+                
+                try:
+                    logger.info("Processing write job", extra={"job_id": job.job_id})
+                    self._store_graph_data(job.extraction, job.fact_tuples, job.job_id, job.source_url)
+                    self._store_vector_data(job.extraction, job.fact_tuples, job.source_url)
+                    logger.info("Write job completed", extra={"job_id": job.job_id})
+                except Exception as e:
+                    logger.error("Failed to write data", exc_info=True, extra={"job_id": job.job_id})
+                finally:
+                    self.write_queue.task_done()
+        
+        t = threading.Thread(target=worker, daemon=True)
+        t.start()
+
+    # Removed client property as it is no longer used
 
     def _sanitize_label(self, label: str) -> str:
         """
@@ -73,15 +104,17 @@ class IngestionPipeline:
         # We wrap facts in a tuple (id, fact) to pass around
         fact_tuples = [(str(uuid.uuid4()), f) for f in extraction.facts]
 
-        # 3. Store in Graph (Kuzu)
-        # We need to ensure Entity IDs are generated/stored so we can index them in Vector DB too.
-        # _store_graph_data mutates local entity objects to add '_real_id' property.
-        self._store_graph_data(extraction, fact_tuples, job_id)
-
-        # 4. Store Facts and Entities in Vector DB (LanceDB)
-        self._store_vector_data(extraction, fact_tuples, request.url)
+        # 3. Push to Write Queue (Async)
+        # Instead of writing directly (which locks DB under load), we queue it.
+        job = WriteJob(
+            extraction=extraction,
+            fact_tuples=fact_tuples,
+            job_id=job_id,
+            source_url=request.url
+        )
+        self.write_queue.put(job)
         
-        logger.info("Ingestion job completed successfully", extra={"job_id": job_id})
+        logger.info("Ingestion job queued for writing", extra={"job_id": job_id})
         return job_id
 
     @retry(
@@ -90,23 +123,22 @@ class IngestionPipeline:
         before_sleep=before_sleep_log(logger, logging.WARNING)
     )
     def _extract_with_llm(self, transcript: str) -> ExtractionResult:
-        response = self.client.chat.completions.create(
-            model="gpt-4o-mini",
-            response_format={"type": "json_object"},
-            messages=[
-                {"role": "system", "content": EXTRACTION_SYSTEM_PROMPT},
-                {"role": "user", "content": EXTRACTION_USER_PROMPT.format(transcript=transcript)}
-            ]
-        )
-        
-        content = response.choices[0].message.content
-        if not content:
-            raise ValueError("Received empty response from OpenAI")
+        # v1.3 Kimball Extraction (MoE)
+        try:
+            # 1. Run Mixture of Experts
+            kimball_data = self.extractor(chat_log=transcript)
+            
+            # 2. Adapt to legacy schema
+            return KimballAdapter.adapt(kimball_data)
+            
+        except Exception as e:
+            print(f"CRITICAL KIMBALL FAILURE: {e}")
+            import traceback
+            traceback.print_exc()
+            logger.error("Kimball Extraction Failed", exc_info=True)
+            raise ValueError(f"Extraction failed: {str(e)}")
 
-        data = json.loads(content)
-        return ExtractionResult(**data)
-
-    def _store_graph_data(self, data: ExtractionResult, fact_tuples: list[tuple[str, Any]], job_id: str) -> None:
+    def _store_graph_data(self, data: ExtractionResult, fact_tuples: list[tuple[str, Any]], job_id: str, source_url: str) -> None:
         # Shared timestamp for this batch
         now_str = datetime.now(timezone.utc).isoformat()
 
@@ -119,10 +151,10 @@ class IngestionPipeline:
             real_id = str(uuid.uuid5(uuid.NAMESPACE_DNS, f"{entity.type}:{entity.name}"))
             
             # Note: We use the sanitized `safe_type` in the Cypher string
-            cypher = f"MERGE (n:{safe_type} {{id: $id}}) ON CREATE SET n.name = $name, n.created_at = $created_at"
-            params: dict[str, Any] = {"id": real_id, "name": entity.name, "created_at": now_str}
+            cypher = f"MERGE (n:{safe_type} {{id: $id}}) ON CREATE SET n.name = $name, n.created_at = $created_at, n.url = $url"
+            params: dict[str, Any] = {"id": real_id, "name": entity.name, "created_at": now_str, "url": source_url}
             
-            valid_keys = {"role", "company", "email", "status", "priority", "deadline", "type", "description", "outcome", "date", "claim", "title"}
+            valid_keys = {"role", "company", "email", "status", "priority", "deadline", "type", "description", "outcome", "date", "claim", "title", "sequence_index"}
             if entity.properties is None:
                 entity.properties = {}
             props = entity.properties
@@ -132,6 +164,9 @@ class IngestionPipeline:
                      # Keys are from our code/schema whitelist, so direct interpolation is arguably safe, 
                      # but technically `valid_keys` should be checked strictly.
                      cypher += f", n.{k} = ${k}"
+                     # KuzuDB String Limit Safety
+                     if isinstance(v, str) and len(v) > 4000:
+                         v = v[:4000] + "...(truncated)"
                      params[k] = v
             
             self.kuzu.execute(cypher, params)
@@ -145,14 +180,15 @@ class IngestionPipeline:
             # Using uuid5 with content ensures we don't duplicate identical artifacts
             real_id = str(uuid.uuid5(uuid.NAMESPACE_DNS, f"Artifact:{artifact.name}:{artifact.content[:64]}"))
             
-            cypher = "MERGE (a:Artifact {id: $id}) ON CREATE SET a.name = $name, a.content = $content, a.type = $type, a.context = $context, a.created_at = $created_at"
+            cypher = "MERGE (a:Artifact {id: $id}) ON CREATE SET a.name = $name, a.content = $content, a.type = $type, a.context = $context, a.created_at = $created_at, a.url = $url"
             params = {
                 "id": real_id, 
                 "name": artifact.name,
-                "content": artifact.content,
+                "content": artifact.content[:4000] + "...(truncated)" if len(artifact.content) > 4000 else artifact.content,
                 "type": artifact.type,
                 "context": artifact.context,
-                "created_at": now_str
+                "created_at": now_str,
+                "url": source_url
             }
             self.kuzu.execute(cypher, params)
             
@@ -249,9 +285,10 @@ class IngestionPipeline:
         for entity in data.entities:
             real_id = entity.properties.get('_real_id')
             if real_id:
-                docs.append(entity.name)
+                desc = entity.properties.get("description", "")
+                docs.append(f"{entity.name}: {desc}" if desc else entity.name)
                 ids.append(real_id)
-                metadatas.append({"confidence": 1.0, "source": source_url, "type": "entity"})
+                metadatas.append({"confidence": 1.0, "source": source_url, "type": entity.type.lower()})
         
         # 3. Index Artifacts
         # We index the content AND the context/name

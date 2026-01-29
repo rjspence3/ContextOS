@@ -1,0 +1,10 @@
+I keep getting this error in the auth service.
+
+def validate(token):
+    if not token:
+        return False
+    return True
+
+That looks correct but you are missing the expiry check.
+
+Oh right, let me add that.

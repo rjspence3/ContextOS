@@ -1,0 +1,29 @@
+[
+    {
+        "id": "util_001_needle",
+        "description": "Verify retrieval of specific configuration values",
+        "user_text": "I set the timeout to 5000ms and the retry count to 3 for the production DB.",
+        "ai_text": "Confirmed settings.",
+        "expected_recall": "5000ms",
+        "validation_type": "exact_match",
+        "notes": "If it returns 'User updated settings', it failed. It must return '5000ms'."
+    },
+    {
+        "id": "util_002_sequence",
+        "description": "Verify preservation of order of operations",
+        "user_text": "To fix the bug: 1. Stop the worker. 2. Flush Redis. 3. Restart the worker.",
+        "ai_text": "Good plan.",
+        "expected_recall": "Flush Redis",
+        "validation_type": "logical_flow",
+        "notes": "We need to check if the graph links Stop -> Flush -> Restart."
+    },
+    {
+        "id": "util_003_raw_code",
+        "description": "Verify Artifact preservation without summarization",
+        "user_text": "Here is the schema mapping:",
+        "ai_text": "```json\n{\"user_id\": \"pk_001\", \"email\": \"text\"}\n```",
+        "expected_recall": "pk_001",
+        "validation_type": "artifact_content",
+        "notes": "Must return the JSON verbatim."
+    }
+]
