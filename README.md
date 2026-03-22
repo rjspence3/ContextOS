@@ -1,16 +1,33 @@
-# ContextOS ("The Brain")
+# ContextOS — The Graph Mind
 
-An Active Memory Operating System that transforms AI interactions from stateless chats into continuous, evolving relationships.
+> A persistent context layer for Chrome that builds a living knowledge graph of your browsing — turning every AI conversation into searchable, connected memory.
 
-## Project Structure
-- `server/`: Python FastAPI backend with KuzuDB (Graph) and LanceDB (Vector).
-- `extension/`: Chrome Extension for scraping chat context (Claude/ChatGPT).
+ContextOS captures conversations from Claude, ChatGPT, and other AI tools as you browse, stores them in a local graph + vector database, and surfaces relevant context when you need it. Think of it as long-term memory for your AI assistant sessions.
 
-## Prerequisites
+## Features
+
+- **Knowledge Graph** — Entities, concepts, and relationships extracted from every AI conversation using KuzuDB
+- **Semantic Search** — Vector-indexed memory with LanceDB for similarity-based retrieval
+- **Chrome Extension** — Passively captures chat context from Claude.ai and ChatGPT with zero friction
+- **DSPy Extraction Pipeline** — Kimball-style entity extraction optimized for consistency and accuracy
+- **Local-First** — All data stays on your machine; no cloud sync required
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| Backend | Python, FastAPI |
+| Graph DB | KuzuDB |
+| Vector DB | LanceDB |
+| Extraction | DSPy (MIPROv2 optimized) |
+| Extension | Chrome Manifest V3 |
+| Models | OpenAI GPT-4 / compatible |
+
+## Getting Started
+
+### Prerequisites
 - Python 3.11+
-- Chrome Browser
-
-## Installation
+- Chrome browser
 
 ### 1. Server Setup
 ```bash
@@ -21,63 +38,54 @@ pip install -r requirements.txt
 ```
 
 ### 2. Configuration
-Create a `.env` file in `server/`:
+Copy `.env.example` to `.env` in the `server/` directory and fill in your keys:
 ```bash
-OPENAI_API_KEY=sk-your-key-here
-SERVER_PORT=8742
+cp server/.env.example server/.env
 ```
 
-### 3. Extension Setup
-1. Open Chrome and navigate to `chrome://extensions`.
-2. Enable "Developer mode" (top right).
-3. Click "Load unpacked".
-4. Select the `extension/` directory.
-
-## Usage
-
-### Running the Brain
-Start the local server:
+### 3. Start the Server
 ```bash
 cd server
-source .venv/bin/activate
-python src/main.py
-```
-You should see: `INFO: Uvicorn running on http://127.0.0.1:8742`.
-
-### Ingesting Context
-1. Open [Claude.ai](https://claude.ai) or [ChatGPT](https://chatgpt.com).
-2. Have a conversation.
-3. **Manual Sync**: Right-Click anywhere on the page and select **"Ingest to ContextOS"**.
-4. **Visual Feedback**:
-   - ✅ **Green Badge**: Sync Successful.
-   - ❗ **Red Badge**: Server Error (Check logs).
-   - **ERR**: Connection Failed (Is server running?).
-
-*Note: The extension also periodically checks for inactivity (10 mins) to auto-sync.*
-
-### Retrieving Context (For Agents)
-Query the local API to get context for your agent:
-
-```bash
-curl http://localhost:8742/api/v1/context?agent_type=general
+uvicorn main:app --port 8742
 ```
 
-**Response:**
-```xml
-<context_injection>
-  <active_projects>
-    - Project Phoenix (high)
-  </active_projects>
-  <recent_facts>
-    - User is rewriting legacy auth system.
-  </recent_facts>
-</context_injection>
-```
+### 4. Load the Chrome Extension
+1. Navigate to `chrome://extensions`
+2. Enable **Developer mode** (top right toggle)
+3. Click **Load unpacked** → select the `extension/` directory
+
+The extension will begin capturing AI conversations automatically once loaded.
 
 ## Architecture
-- **Graph DB**: KuzuDB (`server/data/context_graph.kuzu`)
-- **Vector DB**: LanceDB (`server/data/lancedb`)
-- **Privacy**: All data stored locally in `./data`. API keys used only for extraction.
 
-## Troubleshooting
-- **Extension Errors?** If you see connection errors or "Receiving end does not exist", please **Reload** the extension in `chrome://extensions` to apply the latest patches.
+```
+Chrome Extension (content scripts)
+    ↓ HTTP POST
+FastAPI Server (port 8742)
+    ↓ extract entities/relationships
+DSPy Pipeline → KuzuDB (graph) + LanceDB (vectors)
+    ↓ query
+Context API → returned to extension on demand
+```
+
+## Project Structure
+
+```
+.
+├── extension/          # Chrome extension (Manifest V3)
+│   ├── content.js      # Page scraper for Claude/ChatGPT
+│   └── popup/          # Extension UI
+└── server/             # Python backend
+    ├── main.py         # FastAPI app
+    ├── graph/          # KuzuDB schema + queries
+    ├── vectors/        # LanceDB indexing
+    └── extraction/     # DSPy extraction pipeline
+```
+
+## Status
+
+Active development. Core extraction pipeline and Chrome extension are functional. 
+
+---
+
+*Built with [DSPy](https://github.com/stanfordnlp/dspy), [KuzuDB](https://kuzudb.com), and [LanceDB](https://lancedb.com).*
