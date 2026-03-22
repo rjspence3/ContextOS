@@ -12,22 +12,41 @@ class BrainRecall:
         self.kuzu_client = get_kuzu_client()
         logger.info("BrainRecall initialized with shared DB clients.")
 
+    @staticmethod
+    def _safe_url_filter(url: str) -> str:
+        """
+        Validates that a filter_url value contains only safe characters before
+        interpolation into LanceDB .where() clauses. LanceDB does not support
+        parameterized where() expressions, so we validate instead.
+        Allowed: alphanumerics, URL-safe punctuation. Rejects anything with
+        quotes, backslashes, or semicolons that could be used for injection.
+        """
+        import re
+        if re.search(r"[\"'\\;]", url):
+            raise ValueError(f"Unsafe characters in filter_url: {url!r}")
+        return url
+
     def hybrid_search(self, query: str, limit: int = 5, filter_url: str = None) -> dict:
         """
         Performs vector search to find nodes, then graph traversal to find context.
         Returns a formatted dict with text and graph data.
         """
-        logger.info(f"🔎 Recalling: '{query}' (Filter: {filter_url})")
-        
+        logger.info(f"🔎 Recalling (Filter: {filter_url})")
+
+        # Validate filter_url before any interpolation
+        safe_filter_url = None
+        if filter_url:
+            safe_filter_url = self._safe_url_filter(filter_url)
+
         # Step A: Hybrid Search (FTS + Semantic)
         raw_limit = limit * 10
-        
+
         # 1. FTS (Exact Match)
         exact_matches = []
         try:
             fts_query = self.ldb_client.table.search(query, query_type="fts").limit(5)
-            if filter_url:
-                fts_query = fts_query.where(f"source = '{filter_url}'")
+            if safe_filter_url:
+                fts_query = fts_query.where(f"source = '{safe_filter_url}'")
             exact_matches = fts_query.to_list()
         except Exception as e:
             # FTS might fail if index doesn't exist or syntax error
@@ -41,8 +60,8 @@ class BrainRecall:
         try:
             query_vec = self.ldb_client.func.compute_query_embeddings(query)[0]
             sem_query = self.ldb_client.table.search(query_vec).limit(raw_limit)
-            if filter_url:
-                sem_query = sem_query.where(f"source = '{filter_url}'")
+            if safe_filter_url:
+                sem_query = sem_query.where(f"source = '{safe_filter_url}'")
             semantic_matches = sem_query.to_list()
         except Exception as e:
             logger.error(f"Vector search failed: {e}")

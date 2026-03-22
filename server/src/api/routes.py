@@ -25,7 +25,7 @@ async def ingest_transcript(request: IngestRequest, background_tasks: Background
     logger.info("Ingestion task queued successfully.")
     return IngestResponse(job_id="queued", status="accepted")
 
-@router.get("/context")
+@router.get("/context", dependencies=[Depends(verify_api_key)])
 async def get_context(agent_type: str = "general"):
     logger.info(f"Context request received for agent: {agent_type}")
     from src.query.engine import engine
@@ -47,7 +47,7 @@ class RecallResponse(BaseModel):
     injection_text: str
     graph_data: GraphData
 
-@router.post("/recall", response_model=RecallResponse)
+@router.post("/recall", response_model=RecallResponse, dependencies=[Depends(verify_api_key)])
 async def recall_memory(request: RecallRequest):
     """
     Called by the Extension when user searches.
@@ -73,7 +73,7 @@ async def recall_memory(request: RecallRequest):
         logger.error(f"Recall Error: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
-@router.get("/brief")
+@router.get("/brief", dependencies=[Depends(verify_api_key)])
 async def get_morning_brief():
     """Returns a markdown summary of the last 24h."""
     try:

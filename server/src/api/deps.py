@@ -8,11 +8,11 @@ async def verify_api_key(x_api_key: Optional[str] = Header(None)):
     """
     expected_key = os.getenv("API_KEY")
     
-    # If no key is configured, we default to a dev key? 
-    # Or strict mode: if no key env is set, reject everything or allow everything?
-    # Security best practice: Fail closed. But for dev UX, maybe default to "dev-secret".
     if not expected_key:
-        expected_key = "dev-secret"
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Server misconfiguration: API_KEY environment variable is not set"
+        )
 
     if x_api_key != expected_key:
         raise HTTPException(

@@ -19,9 +19,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             // Call Local Server
+            const settings = await chrome.storage.sync.get(["apiKey"]);
+            const apiKey = settings.apiKey || "dev-secret";
             const response = await fetch('http://localhost:8742/api/v1/recall', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-API-Key': apiKey
+                },
                 body: JSON.stringify({ query: query, limit: 5 })
             });
 
