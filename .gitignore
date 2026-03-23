@@ -18,6 +18,8 @@ data/
 tests/execution_logs/
 tests/scenarios*.json
 tests/audit_*.json
+tests/full_audit_report.jsonl
+*.jsonl
 test_output.txt
 tests/context_printer_output.txt
 eval_results/
