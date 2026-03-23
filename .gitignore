@@ -2,11 +2,32 @@ node_modules/
 venv/
 .venv/
 __pycache__/
+*.pyc
+*.pyo
 .DS_Store
 server/dist/
+server/build/
 releases/
 data/
 *.db
 *.log
 .env
 .pytest_cache/
+
+# Test/log artifacts
+tests/execution_logs/
+tests/scenarios*.json
+tests/audit_*.json
+test_output.txt
+tests/context_printer_output.txt
+eval_results/
+run_logs/
+*.test.log
+
+# AI scaffolding docs
+.claude/
+CLAUDE.md
+AUDIT_*.md
+DECISIONS.md
+HANDOFF-*.md
+MIGRATION-NOTES.md
