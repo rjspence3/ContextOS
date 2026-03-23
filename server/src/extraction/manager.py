@@ -7,12 +7,11 @@ from src.extraction.kimball_experts import (
 )
 
 load_dotenv()
-api_key = os.getenv("OPENAI_API_KEY")
+api_key = os.getenv("ANTHROPIC_API_KEY")
 if api_key:
-    # Use gpt-4o-mini or turbo for cost/speed. User script used turbo.
-    dspy.configure(lm=dspy.LM('openai/gpt-4o-mini', api_key=api_key))
+    dspy.configure(lm=dspy.LM('anthropic/claude-haiku-3-5', api_key=api_key))
 else:
-    print("⚠️ WARNING: OPENAI_API_KEY not found. DSPy might crash or fail.")
+    print("⚠️ WARNING: ANTHROPIC_API_KEY not found. DSPy might crash or fail.")
 
 # CONFIG: Max characters per chunk to prevent "Lazy Summarization"
 # 15,000 chars is roughly 3k-4k tokens, which is the "Sweet Spot" for high-fidelity extraction.

@@ -8,11 +8,11 @@ import json
 dotenv_path = os.path.join(os.path.dirname(__file__), "../../.env")
 load_dotenv(dotenv_path)
 
-api_key = os.getenv("OPENAI_API_KEY")
+api_key = os.getenv("ANTHROPIC_API_KEY")
 if not api_key:
-    raise ValueError("OPENAI_API_KEY not found")
+    raise ValueError("ANTHROPIC_API_KEY not found")
 
-dspy.configure(lm=dspy.LM('openai/gpt-3.5-turbo', api_key=api_key))
+dspy.configure(lm=dspy.LM('anthropic/claude-haiku-3-5', api_key=api_key))
 
 # 2. Load the Module
 extractor = KimballExtractor()

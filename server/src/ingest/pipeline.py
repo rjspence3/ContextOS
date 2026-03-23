@@ -9,7 +9,6 @@ import queue
 import threading
 from dataclasses import dataclass
 
-from openai import OpenAI
 from tenacity import retry, stop_after_attempt, wait_exponential, before_sleep_log
 from src.api.schemas import IngestRequest, ExtractionResult
 # from src.ingest.prompts import EXTRACTION_SYSTEM_PROMPT, EXTRACTION_USER_PROMPT # Legacy

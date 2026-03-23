@@ -19,13 +19,12 @@ import dspy
 dotenv_path = os.path.join(os.path.dirname(__file__), "../../server/.env")
 load_dotenv(dotenv_path)
 
-# Configure DSPy with OpenAI
-openai_api_key = os.getenv("OPENAI_API_KEY")
-if openai_api_key:
-    # dspy > 2.5 uses dspy.LM with 'provider/model' format or just 'model' if litellm is backing it
-    dspy.configure(lm=dspy.LM('openai/gpt-3.5-turbo', api_key=openai_api_key))
+# Configure DSPy with Anthropic
+anthropic_api_key = os.getenv("ANTHROPIC_API_KEY")
+if anthropic_api_key:
+    dspy.configure(lm=dspy.LM('anthropic/claude-haiku-3-5', api_key=anthropic_api_key))
 else:
-    print("WARNING: OPENAI_API_KEY not found in environment. DSPy execution will likely fail.")
+    print("WARNING: ANTHROPIC_API_KEY not found in environment. DSPy execution will likely fail.")
 
 
 def load_scenarios(path: str):
